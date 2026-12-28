@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>静阅自习室 · 在线预约</title>
+<style>
+  :root {
+    --text: #111827;
+    --muted: #6b7280;
+    --bg: #ffffff;
+    --soft: #f9fafb;
+    --border: #e5e7eb;
+    --accent: #1f6feb;
+    --accent-soft: #eff6ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text); background: var(--bg); line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 16px; padding: 14px 0; flex-wrap: wrap;
+  }
+  .logo { font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+  .logo span { color: var(--accent); }
+  .nav nav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .nav a { color: var(--muted); text-decoration: none; font-size: .88rem; }
+  .nav a:hover { color: var(--text); }
+  @media (max-width: 600px) {
+    .nav nav { gap: 12px; }
+    .nav a { font-size: .82rem; }
+  }
+
+  .hero { padding: 72px 0 52px; }
+  .hero h1 { font-size: 2.45rem; line-height: 1.28; font-weight: 700; letter-spacing: -.02em; }
+  .hero p { color: var(--muted); font-size: 1.05rem; margin-top: 14px; max-width: 540px; }
+  .hero-meta {
+    display: inline-flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+    margin-top: 18px; padding: 8px 15px;
+    background: var(--soft); border: 1px solid var(--border);
+    border-radius: 999px; font-size: .82rem; color: var(--muted);
+  }
+  .hero-meta b { color: var(--text); font-weight: 600; }
+  .btn {
+    display: inline-block; margin-top: 26px; padding: 12px 26px;
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    font-size: .95rem; font-weight: 500; text-decoration: none; cursor: pointer;
+    transition: opacity .2s; font-family: inherit;
+  }
+  .btn:hover { opacity: .88; }
+  .btn:disabled { background: #cbd5e1; cursor: not-allowed; opacity: 1; }
+
+  section { padding: 52px 0; border-top: 1px solid var(--border); }
+  section h2 { font-size: 1.35rem; margin-bottom: 8px; }
+  .sub { color: var(--muted); font-size: .92rem; margin-bottom: 26px; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 680px) { .grid3 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--soft); border: 1px solid var(--border);
+    border-radius: 12px; padding: 22px;
+  }
+  .card .icon { font-size: 1.45rem; }
+  .card h3 { font-size: 1rem; margin: 10px 0 6px; }
+  .card p { color: var(--muted); font-size: .88rem; }
+
+  .adv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  @media (max-width: 680px) { .adv-grid { grid-template-columns: 1fr; } }
+  .adv {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: var(--soft); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px;
+  }
+  .adv .num {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: .78rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .adv h3 { font-size: .95rem; margin-bottom: 4px; }
+  .adv p { font-size: .86rem; color: var(--muted); line-height: 1.6; }
+
+  .step { margin-bottom: 28px; }
+  .step-label {
+    font-size: .82rem; font-weight: 600; color: var(--muted);
+    letter-spacing: .06em; margin-bottom: 12px;
+  }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 18px; cursor: pointer; text-align: center;
+    font-size: .9rem; color: var(--text); transition: all .18s;
+    font-family: inherit;
+  }
+  .chip small { display: block; color: var(--muted); font-size: .75rem; }
+  .chip:hover { border-color: var(--accent); }
+  .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .chip.active small { color: var(--accent); }
+
+  #slotChips { gap: 8px; }
+  #slotChips .chip { padding: 8px 13px; font-size: .84rem; }
+
+  .legend {
+    display: flex; gap: 18px; flex-wrap: wrap;
+    margin-bottom: 14px; font-size: .82rem; color: var(--muted);
+  }
+  .legend i {
+    display: inline-block; width: 13px; height: 13px; border-radius: 4px;
+    vertical-align: -2px; margin-right: 5px; border: 1px solid var(--border);
+  }
+  .legend .free { background: #fff; }
+  .legend .taken { background: #f1f3f5; }
+  .legend .picked { background: var(--accent); border-color: var(--accent); }
+
+  .floorplan-scroll { overflow-x: auto; padding-bottom: 4px; }
+  .floorplan-shell {
+    display: flex; align-items: stretch; gap: 8px;
+    min-width: 760px; width: 100%;
+  }
+  .window-bar {
+    width: 16px; flex: 0 0 16px; border-radius: 8px;
+    background: linear-gradient(180deg, #e0f2fe, #f0f9ff, #e0f2fe);
+    border: 1px solid #bae6fd;
+    display: flex; align-items: center; justify-content: center;
+    color: #0284c7; font-size: .68rem; letter-spacing: .12em;
+    writing-mode: vertical-rl; user-select: none;
+  }
+  .seatmap {
+    position: relative; flex: 1; min-width: 0;
+    aspect-ratio: 1000 / 600;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .seat {
+    position: absolute;
+    width: 2.25%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #6b7280;
+    font-size: 7px;
+    font-family: inherit;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0; line-height: 1;
+    user-select: none;
+    transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+  }
+  .seat:hover:not(.taken) { border-color: var(--accent); z-index: 4; }
+  .seat.taken {
+    background: #f1f3f5; border-color: #e5e7eb;
+    color: #c0c5cd; cursor: not-allowed;
+  }
+  .seat.picked {
+    background: var(--accent); border-color: var(--accent);
+    color: #fff; font-weight: 600;
+    box-shadow: 0 2px 8px rgba(31,111,235,.35);
+    z-index: 5;
+  }
+  @media (max-width: 600px) {
+    .floorplan-shell { min-width: 720px; }
+    .window-bar { width: 14px; flex-basis: 14px; font-size: .6rem; }
+    .seat { font-size: 6px; }
+  }
+
+  .zone-note {
+    display: flex; justify-content: space-between; flex-wrap: wrap;
+    gap: 8px; margin-top: 10px;
+    font-size: .78rem; color: var(--muted);
+  }
+
+  .summary {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 16px; flex-wrap: wrap;
+    background: var(--soft); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 22px; margin-top: 26px;
+  }
+  .summary p { font-size: .92rem; }
+  .summary .hl { font-weight: 600; }
+  .summary .empty { color: var(--muted); }
+  .summary .btn { margin-top: 0; }
+
+  .msg {
+    display: none; margin-top: 16px; padding: 14px 18px;
+    background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+    border-radius: 10px; font-size: .9rem;
+  }
+  .msg.show { display: block; }
+  .msg.error {
+    background: #fef2f2; border-color: #fecaca; color: #b91c1c;
+  }
+
+  .price-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  }
+  @media (max-width: 860px) { .price-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .price-grid { grid-template-columns: 1fr; } }
+  .price-card {
+    position: relative; background: #fff;
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 24px 20px;
+  }
+  .price-card.recommended {
+    border-color: var(--accent);
+    box-shadow: 0 4px 18px rgba(31,111,235,.08);
+  }
+  .price-card .badge {
+    position: absolute; top: -10px; right: 16px;
+    background: var(--accent); color: #fff;
+    font-size: .7rem; padding: 3px 10px; border-radius: 999px;
+  }
+  .price-name { font-size: .9rem; color: var(--muted); margin-bottom: 8px; }
+  .price {
+    font-size: 1.9rem; font-weight: 700;
+    letter-spacing: -.02em; line-height: 1.1;
+  }
+  .price span { font-size: 1rem; font-weight: 500; margin-right: 2px; }
+  .price small { font-size: .8rem; font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .price-desc { font-size: .85rem; color: var(--muted); margin-top: 10px; line-height: 1.6; }
+
+  .fb-form { display: flex; flex-direction: column; gap: 14px; }
+  .form-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .form-row .field { flex: 1; min-width: 180px; }
+  .field {
+    display: flex; flex-direction: column; gap: 6px;
+    font-size: .85rem; color: var(--muted);
+  }
+  input, select, textarea {
+    font-family: inherit; font-size: .92rem; color: var(--text);
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; outline: none;
+    transition: border-color .15s; width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 110px; }
+  .fb-form .btn { align-self: flex-start; margin-top: 0; }
+
+  .fb-list { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .fb-list-title {
+    font-size: .82rem; color: var(--muted);
+    font-weight: 600; letter-spacing: .06em;
+  }
+  .fb-item {
+    background: var(--soft); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px; font-size: .9rem;
+  }
+  .fb-item-head {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    font-size: .8rem; color: var(--muted); margin-bottom: 4px;
+  }
+  .fb-type {
+    background: var(--accent-soft); color: var(--accent);
+    padding: 1px 8px; border-radius: 999px; font-size: .72rem;
+  }
+  .fb-time { margin-left: auto; }
+
+  .rules { list-style: none; }
+  .rules li {
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+    font-size: .92rem; color: var(--muted);
+  }
+  .rules li::before { content: "·"; color: var(--accent); font-weight: 700; margin-right: 10px; }
+  .rules li:last-child { border-bottom: none; }
+  .rules strong { color: var(--text); font-weight: 500; }
+
+  footer {
+    border-top: 1px solid var(--border); padding: 30px 0;
+    color: var(--muted); font-size: .85rem;
+  }
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo">静<span>阅</span>自习室</div>
+    <nav>
+      <a href="#advantages">优势</a>
+      <a href="#book">预约</a>
+      <a href="#pricing">收费</a>
+      <a href="#feedback">反馈</a>
+      <a href="#rules">须知</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <h1>安静的一方桌<br>留给专注的你</h1>
+  <p>共 108 个座位，左右两侧落地窗。在线查看空位、选座预约，到店直接入座。</p>
+  <div class="hero-meta">
+    <span>营业时间 <b>08:00–22:00</b></span>
+    <span>共 <b>108</b> 座</span>
+    <span>左右两侧落地窗</span>
+  </div>
+  <br>
+  <a class="btn" href="#book">立即预约座位</a>
+</div>
+
+<section id="space">
+  <div class="wrap">
+    <h2>自习环境</h2>
+    <p class="sub">六组座位环绕排布，左右双窗采光。</p>
+    <div class="grid3">
+      <div class="card">
+        <div class="icon">🪟</div>
+        <h3>两侧落地窗</h3>
+        <p>左右两边均为窗户，靠窗座位采光通透。</p>
+      </div>
+      <div class="card">
+        <div class="icon">🤫</div>
+        <h3>环绕式布局</h3>
+        <p>顶部弧形区与下方三区，中央留白不压抑。</p>
+      </div>
+      <div class="card">
+        <div class="icon">💡</div>
+        <h3>独立桌位</h3>
+        <p>每个座位配备阅读灯与电源接口，免费使用。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="advantages">
+  <div class="wrap">
+    <h2>为什么选择这里</h2>
+    <p class="sub">六个理由，让自习更省心。</p>
+    <div class="adv-grid">
+      <div class="adv">
+        <div class="num">01</div>
+        <div>
+          <h3>预约更方便</h3>
+          <p>通过手机查看空位、选择座位，减少到店后没位置的情况。</p>
+        </div>
+      </div>
+      <div class="adv">
+        <div class="num">02</div>
+        <div>
+          <h3>学习配套更集中</h3>
+          <p>提供充电、照明、储物、饮水等服务，让学生能安心学习。</p>
+        </div>
+      </div>
+      <div class="adv">
+        <div class="num">03</div>
+        <div>
+          <h3>位置更贴近校园</h3>
+          <p>如果确实靠近教学楼或宿舍，可缩短往返时间，方便课间或晚自习使用。</p>
+        </div>
+      </div>
+      <div class="adv">
+        <div class="num">04</div>
+        <div>
+          <h3>座位类型更灵活</h3>
+          <p>根据需求选择单人座、双人座或小组学习区。</p>
+        </div>
+      </div>
+      <div class="adv">
+        <div class="num">05</div>
+        <div>
+          <h3>使用规则更清晰</h3>
+          <p>明确开放时间、预约时长和文明使用要求，让座位分配更有序。</p>
+        </div>
+      </div>
+      <div class="adv">
+        <div class="num">06</div>
+        <div>
+          <h3>学生需求更贴近</h3>
+          <p>如果由学生运营，可根据反馈调整开放时间、座位类型和配套服务。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="book">
+  <div class="wrap">
+    <h2>预约座位</h2>
+    <p class="sub">选择日期、每小时时段与座位，填写姓名和联系方式，确认后为你保留 15 分钟（营业时间 08:00–22:00）。</p>
+
+    <div class="step">
+      <div class="step-label">① 选择日期</div>
+      <div class="chips" id="dateChips"></div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">② 选择时间（每小时一段）</div>
+      <div class="chips" id="slotChips"></div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">③ 选择座位（共 108 座）</div>
+      <div class="legend">
+        <span><i class="free"></i>可选</span>
+        <span><i class="taken"></i>已占用</span>
+        <span><i class="picked"></i>已选中</span>
+      </div>
+
+      <div class="floorplan-scroll">
+        <div class="floorplan-shell">
+          <div class="window-bar">窗户</div>
+          <div class="seatmap" id="seatmap"></div>
+          <div class="window-bar">窗户</div>
+        </div>
+      </div>
+
+      <div class="zone-note">
+        <span>顶部：弧形区（中间低两端高）</span>
+        <span>中部：左右斜排</span>
+        <span>下方：左下 / 右下</span>
+        <span>最底部：中下区</span>
+        <span>左右两侧为窗户</span>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">④ 填写预约信息</div>
+      <div class="form-row">
+        <label class="field">姓名
+          <input id="bookName" maxlength="20" placeholder="请输入姓名" required>
+        </label>
+        <label class="field">联系方式（手机号 / 微信 / QQ）
+          <input id="bookContact" maxlength="40" placeholder="用于到店核验与通知" required>
+        </label>
+      </div>
+    </div>
+
+    <div class="summary">
+      <p id="summaryText"><span class="empty">请先选择一个座位</span></p>
+      <button class="btn" id="confirmBtn" disabled>确认预约</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <h2>收费标准</h2>
+    <p class="sub">按需选择卡种；预约座位免费保留，费用到店前台办理。</p>
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="price-name">小时卡</div>
+        <div class="price"><span>¥</span>10<small>/小时</small></div>
+        <p class="price-desc">按小时计费，灵活进出，适合短时自习。</p>
+      </div>
+      <div class="price-card">
+        <div class="price-name">日卡</div>
+        <div class="price"><span>¥</span>50<small>/全天</small></div>
+        <p class="price-desc">当日 08:00–22:00 营业时间内不限时长。</p>
+      </div>
+      <div class="price-card recommended">
+        <div class="badge">推荐</div>
+        <div class="price-name">月卡</div>
+        <div class="price"><span>¥</span>599<small>/月</small></div>
+        <p class="price-desc">30 天内不限次数，适合长期备考自习。</p>
+      </div>
+      <div class="price-card recommended">
+        <div class="badge">最划算</div>
+        <div class="price-name">季卡</div>
+        <div class="price"><span>¥</span>999<small>/季</small></div>
+        <p class="price-desc">90 天内不限次数，长期使用更省。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="feedback">
+  <div class="wrap">
+    <h2>意见反馈</h2>
+    <p class="sub">使用中的问题或建议，欢迎告诉我们，我们会尽快查看并调整。</p>
+
+    <form class="fb-form" id="feedbackForm">
+      <div class="form-row">
+        <label class="field">昵称（可选）
+          <input id="fbName" maxlength="20" placeholder="匿名同学">
+        </label>
+        <label class="field">反馈类型
+          <select id="fbType">
+            <option value="建议">建议</option>
+            <option value="问题">问题</option>
+            <option value="表扬">表扬</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">反馈内容
+        <textarea id="fbContent" rows="4" maxlength="300" placeholder="说说你的想法，例如开放时间、座位类型、配套服务等..." required></textarea>
+      </label>
+      <button class="btn" type="submit">提交反馈</button>
+    </form>
+
+    <div class="msg" id="fbMsg"></div>
+    <div class="fb-list" id="fbList"></div>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap">
+    <h2>使用须知</h2>
+    <p class="sub">几条约定，让每个人都有好位置。</p>
+    <ul class="rules">
+      <li><strong>营业时间 08:00–22:00</strong>，请合理安排到店时间。</li>
+      <li><strong>预约保留 15 分钟</strong>，超时未到座位自动释放。</li>
+      <li>离座超过 <strong>30 分钟</strong>视为放弃，请带走随身物品。</li>
+      <li>自习室内请将手机调至静音，<strong>禁止外放</strong>音频。</li>
+      <li>离开时请将椅子归位，保持桌面整洁。</li>
+      <li>如无法到场，请提前取消预约，把座位留给他人。</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 静阅自习室</span>
+    <span>营业时间 08:00–22:00 · 两侧落地窗 · 108 座</span>
+  </div>
+</footer>
+
+<script>
+  const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  // 08:00–22:00，每小时一个小时间段，共 14 段
+  const SLOTS = [];
+  for (let h = 8; h < 22; h++) {
+    const start = String(h).padStart(2, '0') + ':00';
+    const end = String(h + 1).padStart(2, '0') + ':00';
+    SLOTS.push({
+      id: String(h).padStart(2, '0'),
+      start,
+      end
+    });
+  }
+
+  function buildDates() {
+    const list = [];
+    const now = new Date();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      list.push({
+        key: `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`,
+        label: i === 0 ? '今天' : i === 1 ? '明天' : WEEK[d.getDay()],
+        sub: `${d.getMonth() + 1}/${d.getDate()}`
+      });
+    }
+    return list;
+  }
+  const dates = buildDates();
+
+  const ROWS = [
+    { zone: '顶部弧形区', row: '上排', count: 10, cx: 500, cy: 130, gap: 40, angle: 0,  curve: -18 },
+    { zone: '顶部弧形区', row: '下排', count: 12, cx: 500, cy: 175, gap: 40, angle: 0,  curve: -20 },
+
+    { zone: '左中窗边区', row: '上排', count: 8, cx: 315, cy: 285, gap: 38, angle: 12,  curve: 0 },
+    { zone: '左中窗边区', row: '下排', count: 9, cx: 300, cy: 330, gap: 38, angle: 12,  curve: 0 },
+
+    { zone: '右中窗边区', row: '上排', count: 8, cx: 685, cy: 285, gap: 38, angle: -12, curve: 0 },
+    { zone: '右中窗边区', row: '下排', count: 9, cx: 700, cy: 330, gap: 38, angle: -12, curve: 0 },
+
+    { zone: '左下窗边区', row: '上排', count: 8, cx: 165, cy: 385, gap: 38, angle: 14, curve: 0 },
+    { zone: '左下窗边区', row: '下排', count: 8, cx: 160, cy: 432, gap: 38, angle: 14, curve: 0 },
+
+    { zone: '右下窗边区', row: '上排', count: 10, cx: 818, cy: 385, gap: 34, angle: -14, curve: 0 },
+    { zone: '右下窗边区', row: '下排', count: 10, cx: 823, cy: 432, gap: 34, angle: -14, curve: 0 },
+
+    { zone: '中下区', row: '上排', count: 8, cx: 500, cy: 520, gap: 37, angle: 0, curve: 0 },
+    { zone: '中下区', row: '下排', count: 8, cx: 500, cy: 568, gap: 37, angle: 0, curve: 0 }
+  ];
+
+  const CANVAS_W = 1000;
+  const CANVAS_H = 600;
+
+  const SEATS = [];
+  let seatNo = 1;
+
+  ROWS.forEach(rowDef => {
+    const n = rowDef.count;
+    const half = (n - 1) / 2;
+    const rad = rowDef.angle * Math.PI / 180;
+
+    for (let i = 0; i < n; i++) {
+      const t = i - half;
+      const norm = half === 0 ? 0 : t / half;
+      const x = rowDef.cx + t * rowDef.gap * Math.cos(rad);
+      const y = rowDef.cy + t * rowDef.gap * Math.sin(rad) + (rowDef.curve || 0) * norm * norm;
+      SEATS.push({ no: seatNo++, x, y, zone: rowDef.zone, row: rowDef.row });
+    }
+  });
+
+  if (SEATS.length !== 108) {
+    console.warn('座位数量不是 108，当前为：', SEATS.length);
+  }
+
+  const SEAT_BY_NO = new Map(SEATS.map(s => [s.no, s]));
+
+  function hashStr(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function() {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  const takenCache = new Map();
+
+  function getBaseTaken(dateKey, slotId) {
+    const cacheKey = `${dateKey}|${slotId}`;
+    if (takenCache.has(cacheKey)) return takenCache.get(cacheKey);
+
+    const seed = hashStr(cacheKey + '|v3');
+    const rng = mulberry32(seed);
+
+    const order = SEATS.map(s => s.no);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+
+    const target = Math.round(SEATS.length * 0.3);
+    const minDist = 46;
+    const taken = new Set();
+    const picked = [];
+
+    for (const no of order) {
+      if (taken.size >= target) break;
+      const s = SEAT_BY_NO.get(no);
+      let ok = true;
+      for (const p of picked) {
+        const dx = s.x - p.x;
+        const dy = s.y - p.y;
+        if (dx * dx + dy * dy < minDist * minDist) { ok = false; break; }
+      }
+      if (ok) {
+        taken.add(no);
+        picked.push(s);
+      }
+    }
+
+    if (taken.size < target) {
+      for (const no of order) {
+        if (taken.size >= target) break;
+        if (!taken.has(no)) taken.add(no);
+      }
+    }
+
+    takenCache.set(cacheKey, taken);
+    return taken;
+  }
+
+  const BOOK_KEY = 'studyroom_bookings_v1';
+  const FB_KEY = 'studyroom_feedback_v1';
+
+  let myBooked = new Set();
+  try {
+    const raw = localStorage.getItem(BOOK_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) arr.forEach(k => myBooked.add(k));
+    }
+  } catch (e) {}
+
+  function saveBookings() {
+    try { localStorage.setItem(BOOK_KEY, JSON.stringify([...myBooked])); } catch (e) {}
+  }
+
+  let fbListData = [];
+  try {
+    const raw = localStorage.getItem(FB_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) fbListData = arr.slice(0, 5);
+    }
+  } catch (e) {}
+
+  const state = {
+    date: dates[0].key,
+    slot: SLOTS[0].id,
+    seat: null
+  };
+
+  const dateChips  = document.getElementById('dateChips');
+  const slotChips  = document.getElementById('slotChips');
+  const seatmap    = document.getElementById('seatmap');
+  const summary    = document.getElementById('summaryText');
+  const confirmBtn = document.getElementById('confirmBtn');
+  const msgBox     = document.getElementById('msg');
+  const bookName   = document.getElementById('bookName');
+  const bookContact = document.getElementById('bookContact');
+
+  const pad2 = n => String(n).padStart(2, '0');
+
+  function isSeatTaken(seatNoVal) {
+    if (getBaseTaken(state.date, state.slot).has(seatNoVal)) return true;
+    return myBooked.has(`${state.date}|${state.slot}|${seatNoVal}`);
+  }
+
+  function showMsg(text, isError) {
+    msgBox.textContent = text;
+    msgBox.classList.toggle('error', !!isError);
+    msgBox.classList.add('show');
+  }
+  function hideMsg() {
+    msgBox.classList.remove('show', 'error');
+  }
+
+  function renderDates() {
+    dateChips.innerHTML = '';
+    dates.forEach(d => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (d.key === state.date ? ' active' : '');
+      b.innerHTML = `${d.label}<small>${d.sub}</small>`;
+      b.onclick = () => {
+        state.date = d.key;
+        state.seat = null;
+        hideMsg();
+        renderAll();
+      };
+      dateChips.appendChild(b);
+    });
+  }
+
+  function renderSlots() {
+    slotChips.innerHTML = '';
+    SLOTS.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (s.id === state.slot ? ' active' : '');
+      b.textContent = `${s.start}–${s.end}`;
+      b.onclick = () => {
+        state.slot = s.id;
+        state.seat = null;
+        hideMsg();
+        renderAll();
+      };
+      slotChips.appendChild(b);
+    });
+  }
+
+  function renderSeats() {
+    seatmap.innerHTML = '';
+    SEATS.forEach(seat => {
+      const taken = isSeatTaken(seat.no);
+      const b = document.createElement('button');
+      b.className = 'seat'
+        + (taken ? ' taken' : '')
+        + (state.seat === seat.no ? ' picked' : '');
+
+      b.style.left = (seat.x / CANVAS_W * 100) + '%';
+      b.style.top  = (seat.y / CANVAS_H * 100) + '%';
+      b.textContent = pad2(seat.no);
+      b.title = `${seat.zone} · ${seat.row} · ${pad2(seat.no)}号`;
+      b.disabled = taken;
+
+      if (!taken) {
+        b.onclick = () => {
+          state.seat = state.seat === seat.no ? null : seat.no;
+          hideMsg();
+          renderSeats();
+          renderSummary();
+        };
+      }
+      seatmap.appendChild(b);
+    });
+  }
+
+  function renderSummary() {
+    if (!state.seat) {
+      summary.innerHTML = '<span class="empty">请先选择一个座位</span>';
+      confirmBtn.disabled = true;
+      return;
+    }
+    const seat = SEATS.find(s => s.no === state.seat);
+    const d = dates.find(x => x.key === state.date);
+    const s = SLOTS.find(x => x.id === state.slot);
+
+    summary.innerHTML =
+      `已选：<span class="hl">${d.label} ${d.sub}</span> · ` +
+      `<span class="hl">${s.start}–${s.end}</span> · ` +
+      `<span class="hl">${seat.zone} · ${seat.row} · ${pad2(seat.no)}号</span>`;
+    confirmBtn.disabled = false;
+  }
+
+  function renderAll() {
+    renderDates();
+    renderSlots();
+    renderSeats();
+    renderSummary();
+  }
+
+  confirmBtn.onclick = () => {
+    if (!state.seat) return;
+
+    const name = bookName.value.trim();
+    const contact = bookContact.value.trim();
+
+    if (!name) {
+      showMsg('请填写姓名后再确认预约。', true);
+      bookName.focus();
+      return;
+    }
+    if (!contact) {
+      showMsg('请填写联系方式后再确认预约。', true);
+      bookContact.focus();
+      return;
+    }
+
+    const seat = SEATS.find(s => s.no === state.seat);
+    const d = dates.find(x => x.key === state.date);
+    const s = SLOTS.find(x => x.id === state.slot);
+    const key = `${state.date}|${state.slot}|${state.seat}`;
+
+    myBooked.add(key);
+    saveBookings();
+
+    showMsg(
+      `✅ 预约成功！${name}（${contact}），${d.label} ${d.sub} ${s.start}–${s.end}，` +
+      `${seat.zone} ${seat.row} ${pad2(seat.no)}号 已为你保留 15 分钟，请到店前台按收费标准付费或出示卡种。`,
+      false
+    );
+
+    state.seat = null;
+    renderAll();
+    msgBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const feedbackForm = document.getElementById('feedbackForm');
+  const fbName       = document.getElementById('fbName');
+  const fbType       = document.getElementById('fbType');
+  const fbContent    = document.getElementById('fbContent');
+  const fbMsg        = document.getElementById('fbMsg');
+  const fbListEl     = document.getElementById('fbList');
+
+  function renderFbList() {
+    fbListEl.innerHTML = '';
+    if (!fbListData.length) return;
+
+    const title = document.createElement('div');
+    title.className = 'fb-list-title';
+    title.textContent = '最近反馈';
+    fbListEl.appendChild(title);
+
+    fbListData.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'fb-item';
+
+      const head = document.createElement('div');
+      head.className = 'fb-item-head';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = item.name;
+
+      const typeSpan = document.createElement('span');
+      typeSpan.className = 'fb-type';
+      typeSpan.textContent = item.type;
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'fb-time';
+      timeSpan.textContent = item.time;
+
+      head.append(nameSpan, typeSpan, timeSpan);
+
+      const p = document.createElement('p');
+      p.textContent = item.content;
+
+      div.append(head, p);
+      fbListEl.appendChild(div);
+    });
+  }
+
+  feedbackForm.onsubmit = e => {
+    e.preventDefault();
+    const name = fbName.value.trim() || '匿名同学';
+    const type = fbType.value;
+    const content = fbContent.value.trim();
+    if (!content) return;
+
+    const now = new Date();
+    const time = `${now.getMonth() + 1}/${now.getDate()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+    fbListData.unshift({ name, type, content, time });
+    if (fbListData.length > 5) fbListData.length = 5;
+
+    try { localStorage.setItem(FB_KEY, JSON.stringify(fbListData)); } catch (e) {}
+
+    fbMsg.textContent = '感谢你的反馈，我们会认真查看并尽快调整。';
+    fbMsg.classList.add('show');
+    fbContent.value = '';
+    renderFbList();
+
+    clearTimeout(feedbackForm._msgTimer);
+    feedbackForm._msgTimer = setTimeout(() => fbMsg.classList.remove('show'), 4000);
+  };
+
+  renderAll();
+  renderFbList();
+</script>
+</body>
+</html>
